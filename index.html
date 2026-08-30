@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Foco Transpetro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00622e">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
@@ -536,6 +540,33 @@
     {name:'Eletroquímica & Corrosão', color:'#e08a3c'}
   ];
 
+  // Registro histórico: aulas já dadas, extraído da planilha de acompanhamento.
+  // Quando a mesma aula aparece em mais de uma data (revisão), fica registrada
+  // a primeira data em que ela foi dada.
+  const GIVEN_DATA_SEED = [
+    {id:'princ_1', subjectId:'princ', name:'Aula 1', givenDate:'2026-08-17'},
+    {id:'princ_2', subjectId:'princ', name:'Aula 2', givenDate:'2026-08-17'},
+    {id:'princ_3', subjectId:'princ', name:'Aula 3', givenDate:'2026-08-17'},
+    {id:'princ_4', subjectId:'princ', name:'Aula 4', givenDate:'2026-08-17'},
+    {id:'princ_5', subjectId:'princ', name:'Aula 5', givenDate:'2026-08-17'},
+    {id:'princ_6', subjectId:'princ', name:'Aula 6', givenDate:'2026-08-17'},
+    {id:'princ_7', subjectId:'princ', name:'Aula 7', givenDate:'2026-08-17'},
+    {id:'opun_1', subjectId:'opun', name:'Aula 1', givenDate:'2026-08-17'},
+    {id:'opun_2', subjectId:'opun', name:'Aula 2', givenDate:'2026-08-17'},
+    {id:'opun_3', subjectId:'opun', name:'Aula 3', givenDate:'2026-08-24'},
+    {id:'mecflu_1', subjectId:'mecflu', name:'Aula 1', givenDate:'2026-08-18'},
+    {id:'mecflu_2', subjectId:'mecflu', name:'Aula 2', givenDate:'2026-08-18'},
+    {id:'mecflu_3', subjectId:'mecflu', name:'Aula 3', givenDate:'2026-08-18'},
+    {id:'mecflu_4', subjectId:'mecflu', name:'Aula 4', givenDate:'2026-08-18'},
+    {id:'termo_1', subjectId:'termo', name:'Aula 1', givenDate:'2026-08-24'},
+    {id:'termo_2', subjectId:'termo', name:'Aula 2', givenDate:'2026-08-27'},
+    {id:'termo_3', subjectId:'termo', name:'Aula 3', givenDate:'2026-08-28'},
+    {id:'calor_1', subjectId:'calor', name:'Aula 1', givenDate:'2026-08-26'},
+    {id:'calor_2', subjectId:'calor', name:'Aula 2', givenDate:'2026-08-27'},
+    {id:'cinetica-e-calculo-de-reatores_1', subjectId:'cinetica-e-calculo-de-reatores', name:'Aula 1', givenDate:'2026-08-25'},
+    {id:'cinetica-e-calculo-de-reatores_2', subjectId:'cinetica-e-calculo-de-reatores', name:'Aula 2', givenDate:'2026-08-25'}
+  ];
+
   function defaultState(){
     const subjects = [
       {id:'mecflu', name:'Mecânica dos Fluidos', color:'var(--blue)'},
@@ -577,6 +608,16 @@
       if(!already){
         st.subjects.push({id: slugify(req.name), name: req.name, color: req.color});
       }
+    });
+    // Registro histórico: aulas já confirmadas como dadas, com a data real.
+    // Só preenche o que ainda estiver vazio — não sobrescreve edições suas.
+    GIVEN_DATA_SEED.forEach(seed=>{
+      let lesson = st.lessons.find(l=>l.id===seed.id);
+      if(!lesson){
+        lesson = {id:seed.id, subjectId:seed.subjectId, name:seed.name, days:[], url:'', done:false, addedAt:Date.now(), givenDate:null};
+        st.lessons.push(lesson);
+      }
+      if(!lesson.givenDate){ lesson.givenDate = seed.givenDate; }
     });
     return st;
   }
